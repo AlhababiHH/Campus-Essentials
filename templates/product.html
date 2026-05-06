@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} | Campus Essentials{% endblock %}
+{% block content %}
+<section class="row g-4 align-items-start">
+    <div class="col-lg-5">
+        <div class="detail-image-card">
+            <img src="{{ url_for('static', filename='images/' ~ product.image) }}" alt="{{ product.name }}" class="product-img large">
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <p class="section-label">Product details</p>
+        <h2 class="fw-bold">{{ product.name }}</h2>
+        <p class="lead">{{ product.description }}</p>
+        <div class="product-facts">
+            <div>
+                <span>Price</span>
+                <strong>£{{ "%.2f"|format(product.price) }}</strong>
+            </div>
+            <div>
+                <span>Carbon impact</span>
+                <strong>{{ "%.1f"|format(product.environmental_impact) }} kg CO₂e</strong>
+            </div>
+        </div>
+        <form method="post" action="{{ url_for('add_to_basket', product_id=product.id) }}" class="mb-4">
+            <button class="btn btn-success btn-lg" type="submit">Add to basket</button>
+        </form>
+    </div>
+</section>
+
+<section class="mt-5">
+    {# reviews are an extra feature and each one belongs to this product. #}
+    <h3 class="fw-bold">Customer reviews</h3>
+    {% for review in product.reviews %}
+        <div class="review-box">
+            <strong>{{ review.customer_name }}</strong> — {{ review.rating }}/5
+            <p class="mb-0">{{ review.comment }}</p>
+        </div>
+    {% else %}
+        <p class="text-muted">No reviews yet.</p>
+    {% endfor %}
+
+    <form method="post" action="{{ url_for('add_review', product_id=product.id) }}" class="review-form mt-3">
+        <h4 class="h5">Leave a review</h4>
+        <input class="form-control mb-2" name="customer_name" placeholder="Name" required>
+        <select class="form-select mb-2" name="rating" required>
+            <option value="">Rating</option>
+            <option value="5">5 - Excellent</option>
+            <option value="4">4 - Good</option>
+            <option value="3">3 - Okay</option>
+            <option value="2">2 - Poor</option>
+            <option value="1">1 - Very poor</option>
+        </select>
+        <textarea class="form-control mb-2" name="comment" placeholder="What did you think of this item?" required></textarea>
+        <button class="btn btn-outline-success" type="submit">Submit review</button>
+    </form>
+</section>
+{% endblock %}

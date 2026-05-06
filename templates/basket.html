@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Basket | Campus Essentials{% endblock %}
+{% block content %}
+<section class="page-heading mb-4">
+    <p class="section-label">Basket</p>
+    <h2 class="fw-bold mb-1">Your basket</h2>
+    <p class="text-muted mb-0">Items stay here while you move around the site because the basket is stored in your session.</p>
+</section>
+{% if rows %}
+    {# rows are built from the session basket so each visitor sees their own items. #}
+    <div class="table-responsive basket-table">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Item price</th>
+                    <th>Line total</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                    <tr>
+                        <td>{{ row.product.name }}</td>
+                        <td>{{ row.quantity }}</td>
+                        <td>£{{ "%.2f"|format(row.product.price) }}</td>
+                        <td>£{{ "%.2f"|format(row.line_total) }}</td>
+                        <td>
+                            <form method="post" action="{{ url_for('remove_from_basket', product_id=row.product.id) }}">
+                                <button class="btn btn-sm btn-outline-danger" type="submit">Remove one</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="checkout-panel">
+        <h3>Total: £{{ "%.2f"|format(total) }}</h3>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('checkout') }}" class="btn btn-success">Go to checkout</a>
+            <form method="post" action="{{ url_for('clear_basket') }}">
+                <button class="btn btn-outline-secondary" type="submit">Clear basket</button>
+            </form>
+        </div>
+    </div>
+{% else %}
+    <div class="empty-state">
+        <p>Your basket is currently empty. Add a product to start a mock order.</p>
+        <a href="{{ url_for('index') }}" class="btn btn-success">Start shopping</a>
+    </div>
+{% endif %}
+{% endblock %}

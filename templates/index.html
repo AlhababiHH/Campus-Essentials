@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Shop | Campus Essentials{% endblock %}
+{% block content %}
+<section class="page-heading d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-4">
+    <div>
+        <p class="section-label">Shop</p>
+        <h2 class="fw-bold mb-1">Browse student essentials</h2>
+        <p class="text-muted mb-0">Search the range, sort by price or carbon impact, then add items to your basket.</p>
+    </div>
+    {# get keeps the search and sort choice in the url, which makes testing easier. #}
+    <form class="search-panel" method="get" action="{{ url_for('index') }}">
+        <input class="form-control" type="search" name="q" value="{{ search }}" placeholder="Search products">
+        <select class="form-select" name="sort" aria-label="Sort products">
+            <option value="name" {% if sort == 'name' %}selected{% endif %}>Sort by name</option>
+            <option value="price" {% if sort == 'price' %}selected{% endif %}>Sort by price</option>
+            <option value="impact" {% if sort == 'impact' %}selected{% endif %}>Sort by carbon impact</option>
+        </select>
+        <button class="btn btn-success" type="submit">Apply</button>
+    </form>
+</section>
+
+<div id="ajaxPopup" class="ajax-popup" hidden></div>
+
+{# every card here comes from the sqlite database, not hard-coded html. #}
+<section class="row g-4">
+    {% for product in products %}
+        <article class="col-md-6 col-xl-4">
+            <div class="product-card h-100" data-product-id="{{ product.id }}">
+                <a href="{{ url_for('product_detail', product_id=product.id) }}" class="text-decoration-none text-dark">
+                    <img src="{{ url_for('static', filename='images/' ~ product.image) }}" alt="{{ product.name }}" class="product-img">
+                    <h3 class="h5 fw-bold mt-3">{{ product.name }}</h3>
+                </a>
+                <p class="text-muted small product-summary">{{ product.description[:115] }}...</p>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="price">£{{ "%.2f"|format(product.price) }}</span>
+                    <span class="impact">{{ "%.1f"|format(product.environmental_impact) }} kg CO₂e</span>
+                </div>
+                <form method="post" action="{{ url_for('add_to_basket', product_id=product.id) }}">
+                    <button class="btn btn-success w-100" type="submit">Add to basket</button>
+                </form>
+            </div>
+        </article>
+    {% else %}
+        <div class="empty-state">
+            <p class="mb-0">No products matched your search. Try a shorter search term.</p>
+        </div>
+    {% endfor %}
+</section>
+{% endblock %}

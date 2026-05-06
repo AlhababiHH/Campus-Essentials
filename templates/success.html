@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Success | Campus Essentials{% endblock %}
+{% block content %}
+<!-- this page only appears after the checkout form passes validation. -->
+<div class="success-card text-center">
+    <p class="section-label justify-content-center">Order placed</p>
+    <h2 class="fw-bold">Checkout successful</h2>
+    <p class="lead">Thank you, {{ name }}. Your mock order has been recorded.</p>
+    <p>No real payment was taken. Final order total: £{{ "%.2f"|format(total) }}</p>
+    <div class="d-flex justify-content-center gap-2 flex-wrap">
+        <a href="{{ url_for('invoice') }}" class="btn btn-success">View invoice</a>
+        <a href="{{ url_for('index') }}" class="btn btn-outline-success">Return to shop</a>
+    </div>
+</div>
+{% endblock %}
